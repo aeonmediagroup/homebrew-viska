@@ -1,0 +1,43 @@
+name: Test the cask
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cask:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Use this checkout as the tap
+        run: |
+          mkdir -p "$(brew --repository)/Library/Taps/aeonmediagroup"
+          cp -R "$PWD" "$(brew --repository)/Library/Taps/aeonmediagroup/homebrew-viska"
+          brew trust --cask aeonmediagroup/viska/viska || true
+      - name: Style and audit
+        run: |
+          brew style aeonmediagroup/viska
+          brew audit --cask --strict --online aeonmediagroup/viska/viska
+      - name: Install
+        run: |
+          brew install --cask aeonmediagroup/viska/viska
+          test "$(plutil -extract CFBundleShortVersionString raw /Applications/Viska.app/Contents/Info.plist)" = "$(brew info --cask --json=v2 aeonmediagroup/viska/viska | jq -r '.casks[0].version')"
+          spctl -a -vv /Applications/Viska.app
+      - name: Start the app and transcribe a short sentence
+        run: |
+          curl -fsSL -o tiny.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-tiny-q5_1.bin
+          echo '818710568da3ca15689e31a743197b520007872ff9576237bda97bd1b469c3d7  tiny.bin' | shasum -a 256 -c
+          say -o s.aiff "The quick brown fox jumps over the lazy dog."
+          afconvert -f WAVE -d LEI16@16000 -c 1 s.aiff s.wav
+          /Applications/Viska.app/Contents/MacOS/Viska --smoke-test --model "$PWD/tiny.bin" --audio "$PWD/s.wav" --smoke-language en --report "$PWD/report.json"
+          jq -e '.success and .qml_shell_loaded' report.json
+      - name: Uninstall
+        run: |
+          brew uninstall --cask viska
+          test ! -e /Applications/Viska.app
