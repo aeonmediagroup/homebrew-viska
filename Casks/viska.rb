@@ -2,8 +2,7 @@ cask "viska" do
   version "0.9.10"
   sha256 "12a33803234290e52d38a69f00f7b636b1c9ebfbf1fcb866e3c6bdc1b76ae53b"
 
-  url "https://github.com/aeonmediagroup/viska/releases/download/v#{version}/Viska_#{version}_macos-arm64.dmg",
-      verified: "github.com/aeonmediagroup/viska/"
+  url "https://github.com/aeonmediagroup/viska/releases/download/v#{version}/Viska_#{version}_macos-arm64.dmg"
   name "Viska"
   desc "Speech-to-text dictation using local Whisper models"
   homepage "https://getviska.app/"
