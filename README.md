@@ -31,4 +31,4 @@ speech models. API keys and host tokens stored in the macOS keychain are not rem
 
 ## Publisher
 
-Aeon Media Group AB. Contact: <info@aeonmedia.se>
+Aeon Media Group AB. Contact: <https://getviska.app/contact/>
